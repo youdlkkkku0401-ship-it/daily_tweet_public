@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29T04:26:22.953813",
+  "last_updated": "2026-11-29T04:52:24.421343",
   "channels": {
     "月ノ美兎": {
       "subscribers": 1530000,
@@ -1459,11 +1459,11 @@
       "pending_post": false
     },
     "ファクトゥールズ": {
-      "subscribers": 129000,
-      "last_checked": "2026-11-29T04:13:16.853303",
+      "subscribers": 130000,
+      "last_checked": "2026-11-29T04:52:23.032699",
       "pending_post": true,
-      "last_posted_day": "2026-11-28T22:26:22.993420",
-      "last_post_fan": 120000
+      "last_posted_day": "2026-11-29T04:52:23.032720",
+      "last_post_fan": 130000
     }
   }
 }
