@@ -6,6 +6,7 @@ from googleapiclient.discovery import build
 import random
 import requests
 import traceback
+import sys
 
 # YouTube API設定
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
