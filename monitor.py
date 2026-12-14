@@ -283,6 +283,7 @@ def check_subscriber_increases():
             subscriber_data["last_updated"] = datetime.now().isoformat()
 
     save_subscriber_data(subscriber_data)
+    print(f"[JSON保存完了] {channel_name}: {channel_data.get('last_post_fan')}")
 
 if __name__ == "__main__":
     try:
