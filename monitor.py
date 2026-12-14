@@ -6,6 +6,7 @@ from googleapiclient.discovery import build
 import random
 import requests
 import traceback
+from googleapiclient.errors import HttpError
 import sys
 
 # YouTube API設定
