@@ -273,7 +273,7 @@ def check_subscriber_increases():
             
             except Exception as e:
                 print(f"Buffer投稿エラー：{e}")
-                send_discord_notification(traceback.format_exc())
+                send_discord_notification(f"Buffer投稿エラー\n{traceback.format_exc()}")
                 subscriber_data["channels"][channel_name] = channel_data
                 #subscriber_data["last_updated"] = datetime.now().isoformat()
                 send_discord_notification(datetime.now().isoformat())
