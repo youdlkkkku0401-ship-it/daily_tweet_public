@@ -44,12 +44,17 @@ def get_youtube_subscribers_batch(channel_ids):
     all_results = {}
     
     for chunk in chunk_list(channel_ids, 50):
-    
-        response = youtube.channels().list(
-            part="statistics",
-            id=",".join(chunk)
-        ).execute()
-    
+        try:
+            response = youtube.channels().list(
+                part="statistics",
+                id=",".join(chunk)
+            ).execute()
+            
+        #YoutubeAPIエラー取得
+        except HttpError as e:
+            send_discord_notification(f"YouTube APIエラー: {e.resp.status} - {e}")
+            sys.exit(0)
+            
         for item in response["items"]:
             all_results[item["id"]] = int(
                 item["statistics"]["subscriberCount"]
