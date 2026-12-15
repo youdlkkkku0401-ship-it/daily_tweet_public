@@ -114,36 +114,62 @@ def post_to_buffer(post_content):
         }
     }
 
-    response = requests.post(
-        "https://api.buffer.com",
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
-        },
-        json={
-            "query": query,
-            "variables": variables
-        },
-        timeout=30
-    )
+    def send_post():
+        response = requests.post(
+            "https://api.buffer.com",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "query": query,
+                "variables": variables
+            },
+            timeout=30
+        )
+    
+        print("Buffer status:", response.status_code)
+        print("Buffer response:", response.text)
+    
+        response.raise_for_status()
+    
+        data = response.json()
+    
+        if "errors" in data:
+            raise Exception(str(data["errors"]))
+    
+        result = data["data"]["createPost"]
+    
+        if "message" in result:
+            raise Exception(result["message"])
+    
+        return result
 
-    print("Buffer status:", response.status_code)
-    print("Buffer response:", response.text)
+    try:
+        # 初回投稿
+        return send_post()
 
-    response.raise_for_status()
+    except Exception as e:
+        error_message = str(e)
 
-    data = response.json()
+        # 重複投稿
+        if "already got this one" in error_message:
+            print("Buffer重複投稿")
+            raise
 
-    if "errors" in data:
-        raise Exception(str(data["errors"]))
+        # Buffer側の投稿エラー
+        if "Failed to publish post" in error_message:
+            print("Buffer投稿エラー")
+            time.sleep(10)
+            try:
+                return send_post()
+            except Exception as retry_error:
+                print("Buffer再試行失敗:", str(retry_error))
+                raise
 
-    result = data["data"]["createPost"]
-
-    if "message" in result:
-        raise Exception(result["message"])
-
-    return result
-        
+        # その他のエラー
+        print("Bufferその他のエラー")
+        raise
 
 #-------------#
 #--　メイン　--#
