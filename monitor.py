@@ -9,6 +9,9 @@ import traceback
 from googleapiclient.errors import HttpError
 import sys
 
+#エラー判定
+has_error = False
+
 # YouTube API設定
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
 youtube = build("youtube", "v3", developerKey=YOUTUBE_API_KEY)
@@ -43,6 +46,7 @@ def chunk_list(lst, size):
 
 #YourubeAPI取得
 def get_youtube_subscribers_batch(channel_ids):
+    global has_error
     all_results = {}
     
     for chunk in chunk_list(channel_ids, 50):
@@ -55,7 +59,8 @@ def get_youtube_subscribers_batch(channel_ids):
         #YoutubeAPIエラー取得
         except HttpError as e:
             send_discord_notification(f"YouTube APIエラー: {e.resp.status} - {e}")
-            sys.exit(0)
+            has_error = True
+            sys.exit(1)
             
         for item in response["items"]:
             all_results[item["id"]] = int(
@@ -65,6 +70,7 @@ def get_youtube_subscribers_batch(channel_ids):
 
 #Discord通知
 def send_discord_notification(message):
+    global has_error
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
     if not webhook_url:
         print("Discord webhook not found")
@@ -78,11 +84,13 @@ def send_discord_notification(message):
         )
     except Exception as e:
         print(f"Discord通知失敗: {e}")
+        has_error = True
 
 # buffer投稿
 def post_to_buffer(post_content):
     token = os.getenv("BUFFER_ACCESS_TOKEN")
     profile_id = os.getenv("BUFFER_PROFILE_ID")
+    global has_error
 
     print("BUFFER_ACCESS_TOKEN exists:", bool(token))
     print("BUFFER_ACCESS_TOKEN length:", len(token) if token else 0)
@@ -151,6 +159,7 @@ def post_to_buffer(post_content):
 
     except Exception as e:
         error_message = str(e)
+        has_error = True
 
         # 重複投稿
         if "already got this one" in error_message:
@@ -175,6 +184,7 @@ def post_to_buffer(post_content):
 #--　メイン　--#
 #-------------#
 def check_subscriber_increases():
+    global has_error
     #データロード
     channels = load_channels()
     subscriber_data = load_subscriber_data()
@@ -299,6 +309,7 @@ def check_subscriber_increases():
             
             except Exception as e:
                 print(f"Buffer投稿エラー：{e}")
+                has_error = True
                 send_discord_notification(f"Buffer投稿エラー\n{traceback.format_exc()}")
                 subscriber_data["channels"][channel_name] = channel_data
                 #subscriber_data["last_updated"] = datetime.now().isoformat()
@@ -318,5 +329,9 @@ if __name__ == "__main__":
         error_message = traceback.format_exc()
         print(error_message)
         send_discord_notification(f"実行エラー\n`{error_message[:1500]}`")
+        has_error = True
         raise
+    # すべての処理が終わった後に判定
+    if has_error:
+        raise Exception("処理中にエラーが発生しました")
     
